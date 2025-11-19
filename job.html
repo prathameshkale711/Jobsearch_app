@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Results</title>
+
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+    <div id="title">
+        <h1>Applay Here</h1>
+    </div>
+
+    <p id="loading" style="display:none;">Loading...</p>
+
+    <div id="result"></div>
+
+    <script>
+        // read query parameters from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const query = urlParams.get("query");
+        const country = urlParams.get("country");
+
+        fetchJob(query, country);
+
+        async function fetchJob(query, country) {
+
+            document.getElementById("loading").style.display = 'block';
+
+            const url = `https://jsearch.p.rapidapi.com/search?query=${encodeURIComponent(query)}&page=1&num_pages=1&country=${encodeURIComponent(country)}&date_posted=all`;
+
+            const options = {
+                method: 'GET',
+                headers: {
+                    'x-rapidapi-key': 'fb486a675bmsh9434d5fd4b00453p104d98jsn10752e183eb1',
+                    'x-rapidapi-host': 'jsearch.p.rapidapi.com'
+                }
+            };
+
+            try {
+                const response = await fetch(url, options);
+                const result = await response.json();
+                let jobs = result.data;
+                let html = "";
+
+                if (!jobs || jobs.length === 0) {
+                    html = "<p>No jobs found.</p>";
+                } else {
+                    jobs.forEach(job => {
+                        html += `
+                            <div class="job-card">
+                                <h2>${job.job_title}</h2>
+                                <p><strong>Company:</strong> ${job.employer_name}</p>
+                                <p><strong>Location:</strong> ${job.job_city || ''}, ${job.job_country || ''}</p>
+                                <p><strong>Type:</strong> ${job.job_employment_type}</p>
+                                <p>${(job.job_description || '').substring(0, 150)}...</p>
+                                <a href="${job.job_apply_link}" target="_blank" class="apply-btn">Apply Now</a>
+                            </div>
+                        `;
+                    });
+                }
+
+                document.getElementById("result").innerHTML = html;
+
+            } catch (err) {
+                console.log(err);
+                document.getElementById("result").innerText = "Error loading job data.";
+            }
+
+            document.getElementById("loading").style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
